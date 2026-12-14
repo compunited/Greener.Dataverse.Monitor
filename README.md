@@ -1,6 +1,6 @@
 # Greener Dataverse Monitor
 
-A .NET 10 diagnostic tool for repeated measurements of Microsoft Dataverse Web API response performance, with a PDF reporting companion.
+A .NET 11 diagnostic tool for repeated measurements of Microsoft Dataverse Web API response performance, with a PDF reporting companion.
 
 ## What it measures
 
@@ -29,7 +29,7 @@ The release page lists completed builds. A version tag produces downloadable fil
 
 ### Build from source
 
-Requires the .NET 10 SDK.
+Requires the .NET 11 SDK.
 
 ```shell
 dotnet build Greener.Dataverse.Monitor.slnx --configuration Release

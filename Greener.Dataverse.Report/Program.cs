@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
 using CsvHelper;
-using CsvHelper.Configuration;
-using CsvHelper.Configuration.Attributes;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -332,16 +330,15 @@ static string? FindLatestCsvInDirectory(string directoryPath)
 static List<LogEntry> LoadEntries(string csvPath)
 {
     using var reader = new StreamReader(csvPath);
-    var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+    var config = new CsvReaderOptions
     {
-        PrepareHeaderForMatch = args => args.Header.Trim().ToLowerInvariant(),
-        MissingFieldFound = null,
-        HeaderValidated = null,
-        BadDataFound = null,
-        TrimOptions = TrimOptions.Trim
+        Separator = ',',
+        TrimWhitespace = true,
+        MissingField = CsvMissingFieldHandling.ReturnEmpty,
+        MalformedData = CsvMalformedDataHandling.Recover
     };
 
-    using var csv = new CsvReader(reader, config);
+    using var csv = CsvReader.Create(reader, config);
     var rawRows = csv.GetRecords<RawLogRow>().ToList();
 
     var entries = new List<LogEntry>(rawRows.Count);
@@ -1883,33 +1880,34 @@ static void AddStatCard(QuestPDF.Infrastructure.IContainer container, string lab
         });
 }
 
-internal sealed class RawLogRow
+[CsvRecord]
+internal sealed partial class RawLogRow
 {
-    [Name("timestamp_utc")]
+    [CsvColumn("timestamp_utc", Optional = true)]
     public string TimestampUtc { get; set; } = string.Empty;
 
-    [Name("query_name")]
+    [CsvColumn("query_name", Optional = true)]
     public string? QueryName { get; set; }
 
-    [Name("event_type")]
+    [CsvColumn("event_type", Optional = true)]
     public string? EventType { get; set; }
 
-    [Name("method")]
+    [CsvColumn("method", Optional = true)]
     public string? Method { get; set; }
 
-    [Name("url")]
+    [CsvColumn("url", Optional = true)]
     public string? Url { get; set; }
 
-    [Name("status")]
+    [CsvColumn("status", Optional = true)]
     public string? StatusCode { get; set; }
 
-    [Name("ttfb_ms")]
+    [CsvColumn("ttfb_ms", Optional = true)]
     public string? TtfbMs { get; set; }
 
-    [Name("total_ms")]
+    [CsvColumn("total_ms", Optional = true)]
     public string? TotalMs { get; set; }
 
-    [Name("error")]
+    [CsvColumn("error", Optional = true)]
     public string? Error { get; set; }
 }
 
